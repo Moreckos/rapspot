@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RapSpot – poznáš český rap za 0,1 sekundy?</title>
+<meta name="description" content="Hádej české rapové písničky z krátkého klipu. Každý den nová výzva a žebříček.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#D8D7D1;--paper:#F4F3EE;--ink:#17191F;--mut:#5C5F68;--edge:#17191F;--sh:#17191F;--blue:#2547DB;--onblue:#fff;--sun:#FFD43B;--ok:#168A55;--bad:#C9271E;--bar:#C3C2BB;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1224;--paper:#192040;--ink:#F4F3EE;--mut:#A9AEC6;--edge:#8E99D8;--sh:#04060F;--blue:#7C93FF;--onblue:#0D1224;--ok:#4FD79A;--bad:#FF7068;--bar:#343D6B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0D1224;--paper:#192040;--ink:#F4F3EE;--mut:#A9AEC6;--edge:#8E99D8;--sh:#04060F;--blue:#7C93FF;--onblue:#0D1224;--ok:#4FD79A;--bad:#FF7068;--bar:#343D6B;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:env(safe-area-inset-top,0) 16px env(safe-area-inset-bottom,0)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#fff 33.3%,#D7141A 33.3% 66.6%,#11457E 66.6%);z-index:9}
+.wrap{max-width:680px;margin:0 auto;padding:26px 0 56px}
+h1,h2,h3,.num{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(46px,13vw,88px);line-height:.96;margin:14px 0 14px}
+h2{font-size:30px;line-height:1.05;margin-bottom:8px}
+h3{font-size:28px;line-height:1.05}
+p{margin:0 0 12px}
+.lead{font-size:18px;max-width:30em;margin-bottom:22px}
+.hint{color:var(--mut);font-size:14px;margin:10px 0 0}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+.hidden{display:none!important}
+a{color:var(--blue)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font:400 30px/1 Anton,Impact,sans-serif;cursor:pointer;background:none;border:0;padding:0;color:var(--ink)}
+.sheet{background:var(--paper);border:2px solid var(--edge);border-radius:6px;box-shadow:5px 5px 0 var(--sh);padding:20px;margin-bottom:24px}
+button,.btn{font:inherit;font-weight:600;cursor:pointer;color:var(--ink);background:var(--paper);border:2px solid var(--edge);border-radius:999px;padding:10px 18px;line-height:1.2}
+button:hover:not(:disabled){background:color-mix(in srgb,var(--paper) 86%,var(--ink))}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pri{background:var(--sun);color:#17191F;box-shadow:4px 4px 0 var(--sh);font-size:17px;padding:13px 22px}
+.pri:hover:not(:disabled){background:var(--sun);transform:translate(1px,1px);box-shadow:3px 3px 0 var(--sh)}
+.blue{background:var(--blue);color:var(--onblue)}
+.blue:hover:not(:disabled){background:var(--blue);filter:brightness(1.08)}
+.warnbtn{color:var(--bad);border-color:var(--bad)}
+.icon{padding:6px 12px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chip{padding:6px 14px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+label.lab,.lab{display:block;font-weight:600;font-size:14px;margin:0 0 8px}
+select,input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--edge);border-radius:8px;padding:11px 12px}
+select{margin-bottom:14px}
+details{margin-bottom:24px}
+summary{cursor:pointer;font-family:Anton,Impact,sans-serif;font-size:24px;list-style:none;padding:2px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:" +";color:var(--mut)}
+details[open]>summary::after{content:" −"}
+details.sheet{padding:14px 20px}
+details.sheet[open]{padding-bottom:20px}
+.sw{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer;margin:0 0 16px}
+.sw input{margin-top:4px;accent-color:var(--blue);width:18px;height:18px}
+/* Zvuková stopa */
+.wave{position:relative;height:104px;display:flex;align-items:center;gap:3px}
+.wave i{flex:1;background:var(--bar);border-radius:2px;transition:background .25s}
+.wave i.on{background:var(--blue)}
+.wave b{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);left:0;border-radius:2px;opacity:0}
+.ticks{position:relative;height:22px;margin-top:8px;font-size:12px;font-weight:600;color:var(--mut)}
+.ticks span{position:absolute;transform:translateX(-100%);white-space:nowrap}
+.ticks span.past{color:var(--ink)}
+.demo{margin:4px 0 0}
+/* Přehrávač */
+.stage{display:grid;place-items:center;margin:18px 0 6px}
+.playwrap{position:relative;width:112px;height:112px}
+.playwrap svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.playwrap circle{fill:none;stroke-width:6}
+.playwrap .trk{stroke:var(--bar)}
+.playwrap .rg{stroke:var(--blue);stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:339.3}
+.play{position:absolute;inset:12px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--sh)}
+.play:hover:not(:disabled){background:var(--ink);transform:translate(1px,1px)}
+.play svg{position:static;width:34px;height:34px;transform:none;fill:var(--sun)}
+.play.busy{opacity:.6}
+.cliplab{text-align:center;color:var(--mut);font-size:14px;margin:0 0 18px;min-height:21px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.meta .num{font-size:26px}
+.tag{display:inline-block;border:1.5px solid var(--edge);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;margin-right:6px}
+/* Hádání */
+.sugwrap{position:relative}
+ul.sug{list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;max-height:300px;overflow:auto;background:var(--paper);border:2px solid var(--edge);border-radius:8px;box-shadow:0 10px 0 -2px var(--sh)}
+ul.sug:empty{display:none}
+ul.sug li{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--bar);display:flex;gap:12px;align-items:center}
+ul.sug li:last-child{border:0}
+ul.sug li.hl,ul.sug li:hover{background:var(--bar)}
+ul.sug img{width:40px;height:40px;border-radius:4px;flex:none;background:var(--bar)}
+ul.sug span{display:block;font-size:13px;color:var(--mut)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1;min-width:130px}
+.hist{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.hist div{font-size:14px;color:var(--bad);border-left:4px solid var(--bad);padding:4px 10px;background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.hist div.sk{color:var(--mut);border-color:var(--mut);background:none}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.msg{min-height:24px;margin:14px 0 0;font-weight:600}
+.cover{display:flex;gap:16px;align-items:center;margin:4px 0 16px}
+.cover img{width:128px;height:128px;border:2px solid var(--edge);border-radius:4px;box-shadow:5px 5px 0 var(--sh);background:var(--bar);flex:none}
+.cover h3{margin-bottom:4px}
+.cover p{margin:0 0 4px;color:var(--mut)}
+.cover a{font-size:14px;font-weight:600}
+@media(max-width:420px){.cover{flex-direction:column;align-items:flex-start}}
+/* Výsledky */
+.score{font:400 clamp(64px,20vw,110px)/1 Anton,Impact,sans-serif;margin:4px 0 6px}
+.tracks{list-style:none;margin:16px 0;padding:0;counter-reset:t}
+.tracks li{counter-increment:t;display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1.5px solid var(--bar)}
+.tracks li::before{content:counter(t);font:400 22px Anton,Impact,sans-serif;width:22px;color:var(--mut)}
+.tracks img{width:44px;height:44px;border-radius:3px;background:var(--bar)}
+.tracks .t{flex:1;min-width:0}
+.tracks .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tracks .t small{color:var(--mut)}
+.tracks .pts{font:400 24px Anton,Impact,sans-serif}
+/* Žebříček */
+ol.board{list-style:none;margin:12px 0 0;padding:0}
+ol.board li{display:flex;gap:12px;align-items:baseline;padding:7px 8px;border-bottom:1.5px solid var(--bar)}
+ol.board li.me{background:var(--sun);color:#17191F;border-radius:4px}
+ol.board .r{font:400 22px Anton,Impact,sans-serif;width:30px}
+ol.board .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+ol.board .s{font:400 22px Anton,Impact,sans-serif}
+.nick{display:flex;gap:8px;margin:12px 0}
+.nick input{flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cd{font:400 22px Anton,Impact,sans-serif;font-variant-numeric:tabular-nums}
+footer{color:var(--mut);font-size:13px;margin-top:28px;line-height:1.6}
+/* Správa */
+.alist{max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.arow{display:flex;gap:8px;align-items:center;border:1.5px solid var(--bar);border-radius:6px;padding:8px 10px}
+.arow>div{flex:1;min-width:0}
+.arow small{display:block;color:var(--mut);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.arow small.w{color:var(--bad)}
+.arow button{padding:4px 10px;font-size:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="logo" id="logo" aria-label="Zpět na úvod">RapSpot</button>
+    <button class="icon" id="theme" aria-label="Přepnout světlý a tmavý vzhled">Vzhled</button>
+  </div>
+
+  <!-- ÚVOD -->
+  <section id="home">
+    <h1>Poznáš český rap za 0,1 sekundy?</h1>
+    <p class="lead">Pustíme ti kousek písně. Každý špatný tip nebo přeskočení klip prodlouží, ale ubere body.</p>
+    <div class="demo">
+      <div class="wave" id="demoWave" aria-hidden="true"></div>
+      <div class="ticks" id="demoTicks" aria-hidden="true"></div>
+    </div>
+
+    <div class="sheet" style="margin-top:26px">
+      <h2>Denní výzva</h2>
+      <p id="dSub">Pět stejných písní pro všechny hráče.</p>
+      <p class="hint" style="margin:0 0 14px">Nová výzva za <span class="cd" id="cd">--:--:--</span></p>
+      <button class="pri" id="mDaily">Hrát dnešní výzvu</button>
+      <p class="hint" id="loadMsg" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="sheet hidden" id="lbHome">
+      <h2>Žebříček dne</h2>
+      <div class="chips" id="lbTabs" role="group" aria-label="Den">
+        <button class="chip" data-d="0" aria-pressed="true">Dnes</button>
+        <button class="chip" data-d="1" aria-pressed="false">Včera</button>
+      </div>
+      <div id="lbList"></div>
+    </div>
+
+    <details class="sheet">
+      <summary>Hrát bez omezení</summary>
+      <p class="hint" style="margin:0 0 16px">Náhodné písně podle tvého nastavení. Do žebříčku se nepočítají.</p>
+      <div class="lab">Obtížnost</div><div class="chips" id="cDiff"></div>
+      <div class="lab">Rok vydání</div><div class="chips" id="cEra"></div>
+      <label class="lab" for="selArtist">Interpret</label>
+      <select id="selArtist"></select>
+      <label class="sw"><input type="checkbox" id="help"><span>Lehčí hledání: našeptávač nabízí jen české a slovenské rapery</span></label>
+      <button class="pri" id="mPractice">Hrát neomezeně</button>
+      <p class="hint" id="count"></p>
+    </details>
+
+    <details class="sheet">
+      <summary>Jak to funguje</summary>
+      <p>Stiskni přehrát a poslouchej klip. Napiš, jakou píseň slyšíš, a vyber ji z nabídky.</p>
+      <p>Špatný tip nebo přeskočení klip prodlouží. Čím dřív píseň poznáš, tím víc bodů získáš: až 5 za kolo a 25 za celou hru.</p>
+      <p style="margin:0">Když si nevíš rady, můžeš kolo vzdát a uvidíš správnou odpověď.</p>
+    </details>
+
+    <p class="hint" id="statline"></p>
+  </section>
+
+  <!-- HRA -->
+  <section id="game" class="sheet hidden">
+    <div class="meta">
+      <div><span class="num" id="rnd"></span></div>
+      <div id="tags"></div>
+      <div><span class="num" id="score"></span></div>
+    </div>
+    <div class="wave" id="wave" role="img" aria-label="Zvuková stopa. Čím víc je odhalené, tím delší klip slyšíš."><b id="head"></b></div>
+    <div class="ticks" id="ticks" aria-hidden="true"></div>
+    <div class="stage">
+      <div class="playwrap">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="54"/><circle class="rg" id="ring" cx="60" cy="60" r="54"/></svg>
+        <button class="play" id="play" aria-label="Přehrát klip"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      </div>
+    </div>
+    <p class="cliplab" id="clipLab"></p>
+
+    <div id="guessBox">
+      <div class="sugwrap">
+        <label class="lab" for="inp" style="position:absolute;left:-9999px">Název písně nebo interpret</label>
+        <input type="text" id="inp" placeholder="Hledej píseň nebo interpreta…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug">
+        <ul class="sug" id="sug" role="listbox"></ul>
+      </div>
+      <div class="actions">
+        <button id="skip">Přeskočit</button>
+        <button id="giveup" class="warnbtn">Vzdát se</button>
+        <button id="reroll">Jiná píseň</button>
+      </div>
+      <div class="hist" id="hist"></div>
+    </div>
+
+    <div id="reveal" class="hidden">
+      <div class="cover">
+        <img id="rArt" alt="Obal alba">
+        <div>
+          <h3 id="rTitle"></h3>
+          <p id="rArtist"></p>
+          <p id="rYear"></p>
+          <a id="rLink" target="_blank" rel="noopener">Poslechnout celou píseň</a>
+        </div>
+      </div>
+      <button class="pri" id="next" style="width:100%">Další kolo</button>
+    </div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- KONEC -->
+  <section id="end" class="sheet hidden">
+    <h2 id="endTitle">Hotovo</h2>
+    <div class="score" id="final"></div>
+    <p id="endTxt" style="font-weight:600"></p>
+    <ul class="tracks" id="rl"></ul>
+
+    <div id="lbEndBox" class="hidden">
+      <h2>Žebříček dne</h2>
+      <div id="lbSubmit" class="nick">
+        <input type="text" id="nick" maxlength="16" placeholder="Tvoje přezdívka" autocomplete="nickname" aria-label="Tvoje přezdívka">
+        <button class="blue" id="lbSave">Uložit výsledek</button>
+      </div>
+      <p class="hint hidden" id="lbMsg" role="status"></p>
+      <div id="lbEnd"></div>
+    </div>
+
+    <div class="row">
+      <button class="pri" id="share">Sdílet výsledek</button>
+      <button id="again">Zpět na úvod</button>
+    </div>
+  </section>
+
+  <!-- SPRÁVA (jen na adrese s ?admin) -->
+  <section id="admin" class="hidden">
+    <div class="sheet">
+      <h2>Správa interpretů</h2>
+      <p class="hint" style="margin-top:0">Tuhle část vidíš jen ty, protože adresa končí na <b>?admin</b>. Hráči ji nevidí. Ověř, že je u každého interpreta správná osoba, a seznam ze spodní části přepošli, nebo ho vlož do souboru místo pole <b>ARTISTS</b>.</p>
+      <div class="row" style="margin-top:0"><button id="aVerify">Ověřit všechny</button></div>
+      <div class="alist" id="alist"></div>
+    </div>
+    <div class="sheet">
+      <h2>Přidat nebo opravit interpreta</h2>
+      <input type="text" id="aq" placeholder="Jméno interpreta nebo odkaz z Apple Music…" autocomplete="off">
+      <ul class="sug" id="asug" style="position:static;box-shadow:none;margin-top:8px"></ul>
+      <p class="hint" id="aMsg">U interpreta klikni na Změnit, pak vyhledej toho správného. Bez Změnit se přidá nový.</p>
+    </div>
+    <div class="sheet">
+      <h2>Seznam pro hru</h2>
+      <p class="hint" style="margin-top:0">Hotový blok kódu s přesnými ID. Tohle mi pošli nebo vlož místo pole ARTISTS.</p>
+      <textarea id="aOut" rows="12" readonly></textarea>
+      <div class="row"><button id="aCopy">Zkopírovat seznam</button></div>
+    </div>
+    <div class="sheet">
+      <h2>Žebříček</h2>
+      <p id="aLb" style="margin:0"></p>
+    </div>
+  </section>
+
+  <footer>Písně a 30sekundové ukázky poskytuje iTunes Search API (Apple), obchod CZ. RapSpot je fanouškovský projekt inspirovaný hrami Heardle a Songspot.</footer>
+</div>
+
+<script>
+/* ===================== NASTAVENÍ ===================== */
+/* Žebříček: vlož adresu své Firebase Realtime Database (návod dostaneš v odpovědi). Prázdné = žebříček je vypnutý. */
+const FIREBASE_URL = "";
+const COUNTRY = "CZ", ROUNDS = 5;
+/* Interpreti ve hře. Přesné Apple Music ID (id) hru zrychluje a zaručuje správnou osobu.
+   Bez id si hra interpreta jednou dohledá podle jména. ID získáš ve správě (adresa s ?admin). */
+const ARTISTS = [
+  {n:"Hugo Toxxx"},{n:"Vladimir 518"},{n:"PSH"},{n:"Prago Union"},{n:"Indy & Wich"},{n:"Supercrooo"},{n:"Řezník"},{n:"Idea"},
+  {n:"Ektor"},{n:"Calin"},{n:"Yzomandias"},{n:"Viktor Sheen"},{n:"Nik Tendo"},{n:"Sofian Medjmedj"},{n:"Gleb"},{n:"Lvcas Dope"},{n:"Marpo"},{n:"OG Pav",id:1716951058},{n:"Danz Hun"},
+  {n:"Rytmus"},{n:"Majk Spirit"},{n:"Kontrafakt"},{n:"Separ"},{n:"Pil C"},{n:"Ben Cristovao"},{n:"Ego"},{n:"Opak"},{n:"Strapo"}
+];
+const DIFFS = {
+  easy:{name:"Lehká", st:[2,4,8,15,30]},
+  mid:{name:"Střední", st:[1,2,5,10,15]},
+  hard:{name:"Těžká", st:[0.5,1,2,8,15]},
+  expert:{name:"Expert", st:[0.1,0.5,2,8,15]},
+  imp:{name:"Nemožná", st:[0.1,0.25,0.5,1,2]}
+};
+const DAILY_OPT = {diff:"mid", era:"all", artist:"all"};
+const ERAS = {all:["Všechna",0,9999], "00":["do 2009",0,2009], "10":["2010–2014",2010,2014], "15":["2015–2019",2015,2019], "20":["od 2020",2020,9999]};
+const BAD = /\b(intro|outro|interlude|skit|instrumental|karaoke)\b/i;
+
+/* ===================== POMOCNÉ ===================== */
+const $ = id => document.getElementById(id);
+const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const cleanTitle = t => norm((t||"").replace(/\(.*?\)|\[.*?\]/g,""));
+const fmt = n => String(n).replace(".",",");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const h32 = str => { let h=2166136261; for(const c of String(str)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)} return h>>>0; };
+const mulberry = a => () => { a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296; };
+const pick = (list,n,rnd) => { const a=list.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a.slice(0,n); };
+const reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const ADMIN = /[?&]admin(\b|=)/.test(location.search);
+function el(tag, attrs, ...kids){
+  const e=document.createElement(tag);
+  if(attrs) for(const [k,v] of Object.entries(attrs)){ if(k==="class") e.className=v; else if(k==="text") e.textContent=v; else if(k.startsWith("on")) e[k]=v; else e.setAttribute(k,v); }
+  kids.flat().forEach(c => { if(c!=null) e.append(c); });
+  return e;
+}
+/* Datum podle pražského času, ať je výzva pro všechny stejná a mění se o půlnoci u nás. */
+const dayFmt = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Prague"});
+const dayOf = d => { try{ return dayFmt.format(d); }catch(e){ return d.toISOString().slice(0,10); } };
+const today = () => dayOf(new Date());
+const yesterday = () => dayOf(new Date(Date.now()-864e5));
+const niceDay = d => { const [y,m,dd]=d.split("-"); return +dd+". "+(+m)+". "; };
+function secsToMidnight(){
+  try{
+    const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Prague",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(new Date());
+    const g=t=>+p.find(x=>x.type===t).value%24;
+    return 86400-(g("hour")*3600+g("minute")*60+g("second"));
+  }catch(e){ const d=new Date(); return 86400-(d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()); }
+}
+
+/* ===================== VZHLED ===================== */
+let theme = LS.get("rapspot:theme","auto");
+const applyTheme = t => { if(t==="light"||t==="dark") document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; };
+applyTheme(theme);
+$("theme").onclick = () => { theme = theme==="auto"?"light":theme==="light"?"dark":"auto"; LS.set("rapspot:theme",theme); applyTheme(theme); $("theme").textContent = theme==="auto"?"Vzhled: auto":theme==="light"?"Vzhled: světlý":"Vzhled: tmavý"; };
+
+/* ===================== STAV ===================== */
+let S = Object.assign({diff:"mid",era:"all",artist:"all",help:false,vol:0.9}, LS.get("rapspot:s",{}));
+const save = () => LS.set("rapspot:s", S);
+let ST = Object.assign({games:0,pts:0,best:0,streak:0,last:""}, LS.get("rapspot:stats",{}));
+let R = null;          // aktuální hra
+let ctx, master, src=null, htmlAudio=null, stopTimer=null, busy=false;
+const bufCache = {};
+
+/* ===================== HUDEBNÍ SLUŽBY (iTunes, záložně Deezer) ===================== */
+function jsonp(url, ms){
+  return new Promise((res,rej)=>{
+    const cb="cb"+Math.random().toString(36).slice(2);
+    const s=document.createElement("script");
+    const t=setTimeout(()=>{clean();rej(new Error("timeout"))}, ms||7000);
+    function clean(){clearTimeout(t);delete window[cb];s.remove()}
+    window[cb]=d=>{clean();res(d)};
+    s.onerror=()=>{clean();rej(new Error("network"))};
+    s.src=url+"&callback="+cb;
+    document.head.appendChild(s);
+  });
+}
+const api = (p,ms) => jsonp("https://itunes.apple.com/search?media=music&entity=song&country="+COUNTRY+"&"+p, ms);
+const dz = (q,n) => jsonp("https://api.deezer.com/search?output=jsonp&limit="+(n||100)+"&q="+encodeURIComponent(q), 6000);
+const mapTrack = r => ({id:r.trackId,title:r.trackName,artist:r.artistName,art:r.artworkUrl100,url:r.previewUrl,year:parseInt((r.releaseDate||"").slice(0,4))||0});
+const mapDz = r => ({id:r.id,title:r.title,artist:r.artist&&r.artist.name,art:r.album&&r.album.cover_medium,url:r.preview,year:0});
+let useDeezer = false;
+const providerReady = (async()=>{ try{ const d=await jsonp("https://itunes.apple.com/search?term=rytmus&limit=1",5000); if(!d||!d.results) throw 0; }catch(e){ useDeezer=true; } })();
+async function lookupRetry(id){
+  for(let i=0;i<2;i++){
+    try{ return await jsonp("https://itunes.apple.com/lookup?entity=song&limit=200&country="+COUNTRY+"&id="+id, 8000); }
+    catch(e){ if(i===1) throw e; await sleep(1000); }
+  }
+}
+
+/* ===================== INTERPRETI ===================== */
+const IDS = LS.get("rapspot:ids", {});
+const HIDDEN = ADMIN ? LS.get("rapspot:hidden",[]) : [];
+const custom = ADMIN ? LS.get("rapspot:custom",[]) : [];
+if(ADMIN){
+  for(let i=ARTISTS.length-1;i>=0;i--) if(HIDDEN.includes(norm(ARTISTS[i].n))) ARTISTS.splice(i,1);
+  custom.forEach(c => { if(!ARTISTS.some(a => (c.id&&a.id===c.id)||norm(a.n)===norm(c.n))) ARTISTS.push(c); });
+}
+ARTISTS.forEach(a => { if(!a.id && IDS[norm(a.n)]) a.id=IDS[norm(a.n)].id; });
+const saveCustom = () => LS.set("rapspot:custom", custom.map(c=>({n:c.n,id:c.id})));
+const artistsFor = o => ARTISTS.filter(a => !a.unsure && (o.artist==="all"||a.n===o.artist));
+const isRapper = name => ARTISTS.some(a => (" "+norm(name)+" ").includes(" "+norm(a.n)+" "));
+
+/* Jednou dohledá ID u interpreta bez ID: shoda celého jména a žánr Hip-Hop/Rap. Nejednoznačné se vynechají. */
+async function resolveId(a){
+  if(a.id) return a.id;
+  const d=await jsonp("https://itunes.apple.com/search?media=music&entity=musicArtist&attribute=artistTerm&limit=10&country="+COUNTRY+"&term="+encodeURIComponent(a.n),6000);
+  const ex=(d.results||[]).filter(r=>norm(r.artistName)===norm(a.n));
+  const rap=ex.filter(r=>/hip|rap/i.test(r.primaryGenreName||""));
+  const one = rap.length===1 ? rap[0] : (!rap.length && ex.length===1 ? ex[0] : null);
+  if(!one){ a.unsure = ex.length ? "více" : "nenalezen"; return null; }
+  a.id=one.artistId; a.unsure=null; IDS[norm(a.n)]={id:a.id}; LS.set("rapspot:ids",IDS);
+  return a.id;
+}
+function parseIt(d,a){
+  const seen=new Set(), out=[];
+  (d.results||[]).forEach(r=>{
+    if(!r.previewUrl||BAD.test(r.trackName)||(r.trackTimeMillis&&r.trackTimeMillis<90000)) return;
+    const t={...mapTrack(r),akey:a.n}, k=cleanTitle(t.title);
+    if(seen.has(k)) return; seen.add(k); out.push(t);
+  });
+  return out.sort((x,y)=>x.id-y.id);
+}
+function parseDz(d,a){
+  const seen=new Set(), out=[];
+  (d.data||[]).forEach(r=>{
+    const t={...mapDz(r),akey:a.n};
+    if(!t.url||!t.artist||norm(t.artist)!==norm(a.n)||BAD.test(t.title)||(r.duration&&r.duration<90)) return;
+    const k=cleanTitle(t.title); if(seen.has(k)) return; seen.add(k); out.push(t);
+  });
+  return out.sort((x,y)=>x.id-y.id);
+}
+const artistCache = {}, ready = new Set(), allSongs = new Map();
+function indexSongs(l){ l.forEach(t=>{ if(!t._h) t._h=norm(t.title+" "+t.artist); allSongs.set(t.id,t); }); }
+function artistSongs(a){
+  if(artistCache[a.n]) return artistCache[a.n];
+  if(a.unsure && !a.id) return Promise.reject(new Error("unresolved"));
+  const keyOf=()=>"rapspot:a4:"+a.n+":"+a.id;
+  const c=a.id?LS.get(keyOf(),null):null;
+  if(c && Date.now()-c.t < 6048e5 && c.l && c.l.length){
+    ready.add(a.n);
+    const l0=c.l.map(x=>({id:x[0],title:x[1],artist:x[2],art:x[3],url:x[4],year:x[5],akey:a.n}));
+    indexSongs(l0);
+    return artistCache[a.n]=Promise.resolve(l0);
+  }
+  const p=(async()=>{
+    await providerReady;
+    let out=null, err=null, useDz=useDeezer;
+    if(!useDz){
+      try{
+        const id=await resolveId(a);
+        if(!id) throw new Error("unresolved");
+        out=parseIt(await lookupRetry(id),a);
+      }catch(e){ err=e; if(e.message!=="unresolved") useDz=true; }
+    }
+    if(useDz){
+      try{ out=parseDz(await dz('artist:"'+a.n+'"'),a); err=null; }catch(e){ err=err||e; }
+    }
+    if(err && !(out&&out.length)) throw err;
+    if(out&&out.length){ ready.add(a.n); indexSongs(out); if(a.id) LS.set(keyOf(),{t:Date.now(),l:out.map(t=>[t.id,t.title,t.artist,t.art,t.url,t.year])}); }
+    return out||[];
+  })();
+  p.catch(()=>{delete artistCache[a.n]});
+  return artistCache[a.n]=p;
+}
+const eraOk = (t,o) => { if(!t.year) return true; const e=ERAS[o.era]; return t.year>=e[1] && t.year<=e[2]; };
+const seenIds = () => LS.get("rapspot:seen", []);
+function markSeen(ids){ LS.set("rapspot:seen", seenIds().filter(x=>!ids.includes(x)).concat(ids).slice(-2500)); }
+const minHash = (l,day) => l.reduce((m,t) => h32(day+":"+t.id) < h32(day+":"+m.id) ? t : m);
+
+/* Sestaví 5 písní. Denní výzva: stejné pro všechny (podle data, výběr podle hashe písně). Trénink: náhodně a bez opakování. */
+async function buildQueue(o, daily, onProgress){
+  const day = today();
+  const rnd = daily ? mulberry(h32(day)) : Math.random;
+  // losuje se z celého seznamu bez ohledu na to, jestli je interpret zrovna ověřený, aby denní výzva byla pro všechny stejná
+  let arts = pick(ARTISTS.filter(a => o.artist==="all"||a.n===o.artist), 99, rnd);
+  if(!daily && ready.size>=10) arts = [...arts.filter(a=>ready.has(a.n)), ...arts.filter(a=>!ready.has(a.n))];
+  const seen = daily ? new Set() : new Set(seenIds());
+  const first = new Map(); let got = 0;
+  arts.slice(0, ROUNDS).forEach(a => {
+    const p = artistSongs(a);
+    p.then(()=>{ if(onProgress) onProgress(++got, Math.min(ROUNDS,arts.length)); }, ()=>{});
+    first.set(a.n, p);
+  });
+  const lists=[], q=[]; let failed=0, unres=0;
+  for(const a of arts){
+    if(q.length >= ROUNDS) break;
+    try{
+      const l = (await (first.get(a.n) || artistSongs(a))).filter(t => eraOk(t,o));
+      if(!l.length) continue;
+      if(daily){ q.push(minHash(l,day)); continue; }
+      const fresh=l.filter(t=>!seen.has(t.id)), use=fresh.length?fresh:l;
+      const sh=pick(use,use.length,rnd); q.push(sh.shift()); lists.push(sh);
+    }catch(e){ failed++; if(e.message==="unresolved") unres++; }
+  }
+  let moved=true;
+  while(!daily && q.length<ROUNDS && moved){
+    moved=false;
+    for(const l of lists){ if(q.length>=ROUNDS) break; const t=l.shift(); if(t){q.push(t);moved=true} }
+  }
+  if(!q.length && failed) throw new Error(unres===failed ? "unresolved" : "net");
+  if(!daily && q.length) markSeen(q.map(t=>t.id));
+  return q;
+}
+async function drawSong(o, exclude){
+  const seen = new Set(seenIds());
+  for(const a of pick(artistsFor(o),99,Math.random)){
+    try{
+      const all=(await artistSongs(a)).filter(t=>eraOk(t,o)&&!exclude.has(t.id));
+      const fresh=all.filter(t=>!seen.has(t.id)), l=fresh.length?fresh:all;
+      if(l.length){ const t=l[Math.floor(Math.random()*l.length)]; markSeen([t.id]); return t; }
+    }catch(e){}
+  }
+  return null;
+}
+
+/* ===================== ZVUK ===================== */
+function unlockAudio(){
+  if(!ctx){ try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); master=ctx.createGain(); master.connect(ctx.destination); master.gain.value=S.vol; }catch(e){} }
+  if(ctx) ctx.resume();
+}
+async function preload(song){
+  if(!song || bufCache[song.url] || bufCache["a:"+song.url]) return;
+  try{
+    if(!ctx) throw 0;
+    const r=await fetch(song.url); if(!r.ok) throw 0;
+    bufCache[song.url]=await ctx.decodeAudioData(await r.arrayBuffer());
+  }catch(e){
+    const a=new Audio(); a.preload="auto"; a.src=song.url; a.load(); bufCache["a:"+song.url]=a;
+  }
+}
+function stopAll(){
+  clearTimeout(stopTimer);
+  if(src){try{src.stop()}catch(e){} src=null}
+  if(htmlAudio){htmlAudio.pause(); htmlAudio=null}
+}
+function anim(elm, kf, dur){
+  if(reduce || !elm.animate) return;
+  if(elm.getAnimations) elm.getAnimations().forEach(a=>a.cancel());
+  elm.animate(kf,{duration:dur*1000,easing:"linear"});
+}
+async function play(){
+  const song=R.queue[R.idx]; stopAll();
+  $("play").classList.add("busy");
+  await preload(song);
+  $("play").classList.remove("busy");
+  const dur = R.done ? Math.min(15,R.LAD[R.LAD.length-1]) : R.LAD[R.stage];
+  const frac = R.done ? 1 : posOf(R.stage);
+  $("clipLab").textContent = "Klip: "+fmt(dur)+" s";
+  const head=$("head"); head.style.opacity=reduce?0:1;
+  anim(head,[{left:"0%"},{left:(frac*100)+"%"}],dur);
+  setTimeout(()=>{ if(!reduce) head.style.opacity=0; }, dur*1000);
+  anim($("ring"),[{strokeDashoffset:339.3},{strokeDashoffset:0}],dur);
+  const buf=bufCache[song.url];
+  if(buf){
+    src=ctx.createBufferSource(); src.buffer=buf; src.connect(master);
+    src.start(0,0,Math.min(dur,buf.duration));
+  }else{
+    const a=bufCache["a:"+song.url]||new Audio(song.url);
+    htmlAudio=a; a.volume=S.vol;
+    try{a.currentTime=0}catch(e){}
+    try{await a.play()}catch(e){ setMsg("Přehrávání se nepodařilo spustit. Klepni znovu na tlačítko přehrát.","bad"); return; }
+    stopTimer=setTimeout(()=>a.pause(),dur*1000);
+  }
+}
+
+/* ===================== VZHLED HRY ===================== */
+const NB = 48;
+function waveHeights(seed){
+  const r=mulberry(h32(seed)); const out=[]; const ph=r()*6;
+  for(let i=0;i<NB;i++){ const base=.35+.45*Math.abs(Math.sin(i*.37+ph))*(.6+.4*Math.sin(i*.11+ph*2)); out.push(Math.min(1,Math.max(.14,base+(r()-.5)*.28))); }
+  return out;
+}
+function buildWave(wave, seed){
+  wave.querySelectorAll("i").forEach(i=>i.remove());
+  const head=wave.querySelector("b");
+  waveHeights(seed).forEach(h=>{ const i=document.createElement("i"); i.style.height=Math.round(h*100)+"%"; wave.insertBefore(i,head); });
+}
+function litWave(wave, frac){
+  const bars=wave.querySelectorAll("i"), n=Math.max(1,Math.ceil(frac*NB));
+  bars.forEach((b,i)=>b.classList.toggle("on",i<n));
+}
+function tickHtml(lad, stage){
+  const max=lad[lad.length-1];
+  return lad.map((t,i)=>`<span class="${i<=stage?"past":""}" style="left:${(Math.sqrt(t/max)*100).toFixed(1)}%">${fmt(t)}${i===lad.length-1?" s":""}</span>`).join("");
+}
+const posOf = i => Math.sqrt(R.LAD[i]/R.LAD[R.LAD.length-1]);
+function draw(){
+  litWave($("wave"), R.done ? 1 : posOf(R.stage));
+  $("ticks").innerHTML = tickHtml(R.LAD, R.done ? R.LAD.length-1 : R.stage);
+  const last = R.stage >= R.LAD.length-1;
+  $("skip").textContent = last ? "Přeskočit a ukončit" : "Přeskočit (+"+fmt(R.LAD[R.stage+1]-R.LAD[R.stage])+" s)";
+}
+function setMsg(t,cls){ $("msg").className="msg "+(cls||""); $("msg").textContent=t; }
+function show(id){
+  ["home","game","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+  if(ADMIN) $("admin").classList.toggle("hidden", id!=="home");
+  window.scrollTo(0,0);
+}
+
+/* ===================== PRŮBĚH HRY ===================== */
+async function startGame(mode){
+  if(busy) return;
+  unlockAudio();
+  busy=true; $("mDaily").disabled=$("mPractice").disabled=true;
+  const msg=$("loadMsg"); msg.className="hint"; msg.textContent="Připravuju písně…";
+  const opt = mode==="daily" ? DAILY_OPT : S;
+  let q=[], fail="";
+  try{ q=await buildQueue(opt, mode==="daily", (n,t)=>{ msg.textContent="Načítám písně "+n+" z "+t+"…"; }); }catch(e){ fail=e.message; }
+  busy=false; $("mDaily").disabled=$("mPractice").disabled=false;
+  if(!q.length){
+    msg.className="hint bad";
+    msg.textContent = fail==="unresolved" ? "Tohoto interpreta se nepodařilo jednoznačně určit. Vyber jiného nebo to zkus později."
+      : fail==="net" ? "Nepodařilo se načíst písně. Zkontroluj připojení, na této stránce vypni blokování reklam a zkus to znovu."
+      : "Pro tohle nastavení jsem nenašel žádné písně. Zkus rozšířit rok vydání.";
+    return;
+  }
+  msg.textContent="";
+  R = {mode,queue:q,idx:0,stage:0,total:0,results:[],LAD:DIFFS[opt.diff].st,opt,done:false,armed:false};
+  show("game"); round();
+}
+function round(){
+  R.stage=0; R.done=false; R.armed=false;
+  const inp=$("inp"); inp.value=""; $("sug").innerHTML=""; $("hist").innerHTML=""; setMsg("");
+  $("guessBox").classList.remove("hidden"); $("reveal").classList.add("hidden");
+  $("rnd").textContent="Kolo "+(R.idx+1)+" z "+R.queue.length;
+  $("score").textContent=R.total+" b.";
+  $("tags").innerHTML=""; [DIFFS[R.opt.diff].name, ERAS[R.opt.era][0]].forEach(t=>$("tags").append(el("span",{class:"tag",text:t})));
+  $("reroll").classList.toggle("hidden", R.mode==="daily");
+  $("giveup").textContent="Vzdát se";
+  $("clipLab").textContent="Stiskni přehrát";
+  buildWave($("wave"), R.queue[R.idx].id);
+  draw();
+  preload(R.queue[R.idx]).then(()=>{ const n=R.queue[R.idx+1]; if(n) preload(n); });
+  inp.focus({preventScroll:true});
+}
+function finishRound(kind){
+  R.done=true;
+  const ok = kind==="ok", pts = ok ? R.LAD.length-R.stage : 0;
+  R.total+=pts; R.results.push({song:R.queue[R.idx],pts,kind});
+  const s=R.queue[R.idx];
+  $("rTitle").textContent=s.title; $("rArtist").textContent=s.artist;
+  $("rYear").textContent=s.year?"Vyšlo "+s.year:""; $("rArt").src=(s.art||"").replace("100x100","300x300");
+  $("rLink").href="https://music.apple.com/cz/search?term="+encodeURIComponent(s.artist+" "+s.title);
+  $("score").textContent=R.total+" b.";
+  setMsg(ok?"Správně! +"+pts+" b.":kind==="gaveup"?"Vzdáno. Tady je odpověď:":"Tentokrát nic. Tady je odpověď:", ok?"ok":"bad");
+  $("guessBox").classList.add("hidden"); $("sug").innerHTML="";
+  $("reveal").classList.remove("hidden");
+  $("next").textContent = R.idx+1<R.queue.length ? "Další kolo" : "Zobrazit výsledek";
+  draw(); play();
+}
+function addHist(text,skip){ $("hist").append(el("div",{class:skip?"sk":"",text})); }
+function wrong(text,skip){
+  addHist(text,skip);
+  if(R.stage>=R.LAD.length-1){ finishRound("fail"); return; }
+  R.stage++; draw(); setMsg(""); play();
+}
+function isMatch(g,t){
+  const a=norm(g.artist), b=norm(t.artist);
+  return cleanTitle(g.title)===cleanTitle(t.title) && (a.includes(b)||b.includes(a)||a.split(" ")[0]===b.split(" ")[0]);
+}
+function submit(g){
+  if(!R || R.done) return;
+  if(isMatch(g,R.queue[R.idx])) finishRound("ok");
+  else{ const i=$("inp"); i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); wrong("Špatně: "+g.artist+" – "+g.title,false); }
+}
+async function reroll(){
+  $("reroll").disabled=true;
+  const t=await drawSong(R.opt, new Set(R.queue.map(s=>s.id)));
+  $("reroll").disabled=false;
+  if(!t){ setMsg("Už není z čeho losovat."); return; }
+  R.queue[R.idx]=t; round();
+}
+function giveUp(){
+  if(R.done) return;
+  if(!R.armed){ R.armed=true; $("giveup").textContent="Opravdu vzdát?"; setTimeout(()=>{ if(R&&!R.done&&R.armed){R.armed=false;$("giveup").textContent="Vzdát se";} },3000); return; }
+  addHist("Vzdáno",true); finishRound("gaveup");
+}
+
+/* ===================== NÁŠEPTÁVAČ ===================== */
+let sugN=0, sugTimer=null, hlIdx=-1;
+function localSearch(q){
+  const nq=norm(q); if(nq.length<2) return [];
+  const toks=nq.split(" "), out=[];
+  for(const t of allSongs.values()) if(toks.every(k=>t._h.includes(k))) out.push(t);
+  out.sort((a,b)=>(norm(b.title).startsWith(nq)-norm(a.title).startsWith(nq)));
+  return out;
+}
+function renderSug(list,note){
+  const ul=$("sug"); ul.innerHTML=""; hlIdx=-1;
+  const seen=new Set();
+  list.forEach(t=>{
+    const k=cleanTitle(t.title)+"|"+norm(t.artist);
+    if(seen.has(k)||ul.children.length>=8) return; seen.add(k);
+    const li=el("li",{role:"option",onclick:()=>submit(t)},
+      el("img",{src:t.art||"",alt:""}),
+      el("div",{text:t.title},el("span",{text:t.artist+(t.year?", "+t.year:"")})));
+    ul.append(li);
+  });
+  if(!ul.children.length && note) ul.append(el("li",{text:note,style:"cursor:default"}));
+  else if(ul.children.length) setHl(0);
+  $("inp").setAttribute("aria-expanded", ul.children.length?"true":"false");
+}
+function setHl(i){
+  const items=[...$("sug").querySelectorAll("li[role=option]")];
+  if(!items.length) return;
+  hlIdx=(i+items.length)%items.length;
+  items.forEach((li,k)=>li.classList.toggle("hl",k===hlIdx));
+  items[hlIdx].scrollIntoView({block:"nearest"});
+}
+function suggest(){
+  clearTimeout(sugTimer);
+  const q=$("inp").value.trim();
+  if(q.length<2){ $("sug").innerHTML=""; return; }
+  const n=++sugN, nq=norm(q);
+  let apiList=[];
+  const merged=()=>[...localSearch(q),...apiList];
+  renderSug(merged());
+  if(nq.length>=3) ARTISTS.filter(a=>!artistCache[a.n]&&(norm(a.n).includes(nq)||nq.includes(norm(a.n)))).slice(0,2).forEach(a=>{
+    artistSongs(a).then(()=>{ if(n===sugN) renderSug(merged()); }).catch(()=>{});
+  });
+  sugTimer=setTimeout(async()=>{
+    try{
+      let list;
+      if(useDeezer){ const d=await dz(q,S.help?50:20); list=(d.data||[]).map(mapDz); }
+      else { const d=await api("limit="+(S.help?50:15)+"&term="+encodeURIComponent(q)); list=d.results.map(mapTrack); }
+      if(n!==sugN) return;
+      apiList=list.filter(t=>t.title&&t.artist&&(!S.help||isRapper(t.artist)));
+      renderSug(merged(),"Nic jsem nenašel.");
+    }catch(e){ if(n===sugN) renderSug(merged(),"Online hledání se nepovedlo. Zkus to znovu, nebo piš dál."); }
+  },250);
+}
+
+/* ===================== KONEC HRY, ŽEBŘÍČEK ===================== */
+const lbOn = !!FIREBASE_URL;
+const lbUrl = d => FIREBASE_URL.replace(/\/$/,"")+"/daily/"+d+".json";
+async function lbFetch(day){
+  const r=await fetch(lbUrl(day)); if(!r.ok) throw new Error("http"+r.status);
+  const d=await r.json();
+  return Object.values(d||{}).filter(x=>x&&typeof x.score==="number"&&typeof x.name==="string").sort((a,b)=>b.score-a.score||a.t-b.t).slice(0,50);
+}
+async function lbSend(day,name,score){
+  const r=await fetch(lbUrl(day),{method:"POST",body:JSON.stringify({name,score,t:Date.now()})}); if(!r.ok) throw new Error("http"+r.status);
+}
+function renderBoard(box, rows, day, limit){
+  box.innerHTML="";
+  if(!rows.length){ box.append(el("p",{class:"hint",text:"Zatím tu nikdo není. Buď první."})); return; }
+  const mine=LS.get("rapspot:mine:"+day,null);
+  const ol=el("ol",{class:"board"});
+  rows.slice(0,limit).forEach((r,i)=>{
+    const me = mine && mine.name===r.name && mine.score===r.score && mine.t===r.t;
+    ol.append(el("li",{class:me?"me":""},el("span",{class:"r",text:String(i+1)}),el("span",{class:"n",text:r.name+(me?" (ty)":"")}),el("span",{class:"s",text:String(r.score)})));
+  });
+  box.append(ol);
+}
+async function loadBoard(box, day, limit){
+  box.innerHTML=""; box.append(el("p",{class:"hint",text:"Načítám žebříček…"}));
+  try{ renderBoard(box, await lbFetch(day), day, limit); }
+  catch(e){ box.innerHTML=""; box.append(el("p",{class:"hint bad",text:"Žebříček se nepodařilo načíst."}),el("button",{class:"chip",text:"Zkusit znovu",onclick:()=>loadBoard(box,day,limit)})); }
+}
+let lbDay=0;
+function homeBoard(){
+  if(!lbOn) return;
+  $("lbHome").classList.remove("hidden");
+  loadBoard($("lbList"), lbDay===0?today():yesterday(), 10);
+}
+document.querySelectorAll("#lbTabs .chip").forEach(b=>b.onclick=()=>{
+  lbDay=+b.dataset.d;
+  document.querySelectorAll("#lbTabs .chip").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  homeBoard();
+});
+
+function endGame(){
+  stopAll(); show("end");
+  const max=R.queue.length*R.LAD.length, daily=R.mode==="daily", day=today();
+  $("endTitle").textContent = daily ? "Denní výzva hotová" : "Hotovo";
+  $("final").textContent = R.total+" / "+max;
+  $("endTxt").textContent = R.total>=max*0.7 ? "Skvělé ucho!" : R.total>=max*0.35 ? "Slušné. Příště to dáš líp." : "Čas pustit si víc rapu.";
+  const rl=$("rl"); rl.innerHTML="";
+  R.results.forEach(r=>{
+    rl.append(el("li",null,
+      el("img",{src:r.song.art||"",alt:""}),
+      el("div",{class:"t"},el("b",{text:r.song.title}),el("small",{text:r.song.artist+(r.song.year?", "+r.song.year:"")})),
+      el("span",{class:"pts "+(r.pts?"ok":"bad"),text:r.pts?"+"+r.pts:"0"})));
+  });
+  const first = daily && (LS.get("rapspot:daily",null)||{}).d!==day;
+  if(daily && first){
+    LS.set("rapspot:daily",{d:day,pts:R.total,r:R.results.map(r=>r.pts?1:0).join("")});
+    ST.streak = ST.last===yesterday() ? ST.streak+1 : 1; ST.last=day;
+  }
+  if(!daily || first){ ST.games++; ST.pts+=R.total; ST.best=Math.max(ST.best,R.total); }
+  LS.set("rapspot:stats",ST);
+  // žebříček
+  const box=$("lbEndBox"); box.classList.toggle("hidden", !(lbOn&&daily));
+  if(lbOn&&daily){
+    const sent=LS.get("rapspot:mine:"+day,null);
+    $("lbSubmit").classList.toggle("hidden", !!sent || !first);
+    $("lbMsg").classList.add("hidden");
+    $("nick").value = LS.get("rapspot:name","");
+    if(!first && !sent){ $("lbMsg").textContent="Dnešní výzvu jsi už odehrál, do žebříčku se počítá první pokus."; $("lbMsg").classList.remove("hidden"); }
+    loadBoard($("lbEnd"), day, 20);
+  }
+}
+$("lbSave").onclick = async () => {
+  const name=$("nick").value.replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,16);
+  if(name.length<2){ $("lbMsg").className="hint bad"; $("lbMsg").textContent="Napiš přezdívku, aspoň dva znaky."; return; }
+  const day=today(), t=Date.now(), score=R.total;
+  $("lbSave").disabled=true;
+  try{
+    const r=await fetch(lbUrl(day),{method:"POST",body:JSON.stringify({name,score,t})}); if(!r.ok) throw 0;
+    LS.set("rapspot:name",name); LS.set("rapspot:mine:"+day,{name,score,t});
+    $("lbSubmit").classList.add("hidden"); $("lbMsg").className="hint ok"; $("lbMsg").textContent="Uloženo. Díky za hru!";
+    loadBoard($("lbEnd"), day, 20);
+  }catch(e){ $("lbMsg").className="hint bad"; $("lbMsg").textContent="Výsledek se nepodařilo uložit. Zkus to znovu."; $("lbSave").disabled=false; }
+  $("lbMsg").classList.remove("hidden");
+};
+$("share").onclick = async () => {
+  const sq=R.results.map(r=>r.pts?"🟩":"⬛").join("");
+  const link=(location.origin&&location.origin!=="null"?location.origin+location.pathname:"");
+  const txt="RapSpot "+(R.mode==="daily"?niceDay(today()):"trénink")+" ("+DIFFS[R.opt.diff].name+")\n"+sq+" "+R.total+"/"+R.queue.length*R.LAD.length+(link?"\n"+link:"");
+  try{
+    if(navigator.share){ await navigator.share({text:txt}); }
+    else { await navigator.clipboard.writeText(txt); $("share").textContent="Zkopírováno"; }
+  }catch(e){ if(e&&e.name!=="AbortError") prompt("Zkopíruj výsledek:",txt); }
+};
+
+/* ===================== ÚVODNÍ OBRAZOVKA ===================== */
+function chips(id,opts,key,after){
+  const box=$(id); box.innerHTML="";
+  Object.entries(opts).forEach(([k,v])=>{
+    box.append(el("button",{class:"chip","aria-pressed":String(S[key]===k),text:v,onclick:()=>{S[key]=k;save();chips(id,opts,key,after);if(after)after();}}));
+  });
+}
+function fillArtists(){
+  const sel=$("selArtist"); sel.innerHTML="";
+  sel.add(new Option("Všichni interpreti","all"));
+  ARTISTS.forEach(a=>sel.add(new Option(a.n,a.n)));
+  if(![...sel.options].some(o=>o.value===S.artist)) S.artist="all";
+  sel.value=S.artist;
+}
+function updateCount(){
+  const n=artistsFor(S).length;
+  $("count").textContent = n ? n+" interpretů odpovídá nastavení." : "Žádný interpret neodpovídá nastavení.";
+  $("mPractice").disabled = n===0;
+}
+function renderHome(){
+  const d=LS.get("rapspot:daily",null), done=d&&d.d===today();
+  $("mDaily").textContent = done ? "Zahrát dnešek znovu" : "Hrát dnešní výzvu";
+  $("dSub").textContent = done ? "Dnes máš "+d.pts+" z 25 bodů. Písně jsou celý den stejné, zítra přijde nová výzva." : "Pět stejných písní pro všechny hráče. Do žebříčku se počítá první pokus dne.";
+  $("statline").textContent = ST.games ? "Odehráno her: "+ST.games+". Nejlepší výsledek: "+ST.best+" b. Denní série: "+ST.streak+(ST.streak===1?" den.":" dny.") : "";
+}
+function tickClock(){
+  const s=secsToMidnight(), p=n=>String(n).padStart(2,"0");
+  $("cd").textContent = p(Math.floor(s/3600))+":"+p(Math.floor(s/60)%60)+":"+p(s%60);
+}
+/* Ukázka na úvodní straně: klip se prodlužuje, jako ve hře. */
+function demoLoop(){
+  const wave=$("demoWave"), lad=DIFFS.expert.st; let st=0;
+  buildWave(wave,"rapspot-demo");
+  const step=()=>{ litWave(wave,Math.sqrt(lad[st]/lad[lad.length-1])); $("demoTicks").innerHTML=tickHtml(lad,st); st=(st+1)%lad.length; };
+  step(); if(!reduce) setInterval(step,1300);
+}
+
+/* ===================== SPRÁVA (?admin) ===================== */
+function exportList(){ return "const ARTISTS = [\n"+ARTISTS.map(a=>"  {n:"+JSON.stringify(a.n)+(a.id?",id:"+a.id:"")+"},").join("\n")+"\n];"; }
+let fixing=null;
+const amsg = t => { $("aMsg").textContent=t; };
+function removeArtist(a){
+  const ci=custom.indexOf(a);
+  if(ci>=0){ custom.splice(ci,1); saveCustom(); } else { HIDDEN.push(norm(a.n)); LS.set("rapspot:hidden",HIDDEN); }
+  const i=ARTISTS.indexOf(a); if(i>=0) ARTISTS.splice(i,1);
+  delete artistCache[a.n]; ready.delete(a.n);
+  for(const [id,t] of allSongs) if(t.akey===a.n) allSongs.delete(id);
+  fillArtists(); updateCount(); renderArtists();
+}
+function renderArtists(){
+  const box=$("alist"); box.innerHTML="";
+  const counts={}, apple={};
+  for(const t of allSongs.values()){ counts[t.akey]=(counts[t.akey]||0)+1; if(!apple[t.akey]) apple[t.akey]=t.artist; }
+  ARTISTS.forEach(a=>{
+    const sm=el("small");
+    if(a.id){
+      sm.append("ID "+a.id+", ");
+      sm.append(el("a",{href:"https://music.apple.com/cz/artist/"+a.id,target:"_blank",rel:"noopener",text:"Apple Music"}));
+      if(counts[a.n]){
+        sm.append(", "+counts[a.n]+" písní");
+        if(apple[a.n] && !norm(apple[a.n]).includes(norm(a.n))){ sm.className="w"; sm.append(". Zkontroluj: u písní je uvedeno „"+apple[a.n]+"“."); }
+      } else sm.append(", nenačteno");
+    } else if(a.unsure){ sm.className="w"; sm.textContent=(a.unsure==="více"?"V iTunes je víc interpretů se stejným jménem.":"V iTunes se nenašel.")+" Klikni na Změnit."; }
+    else sm.textContent="Bez ID, zatím neověřeno.";
+    box.append(el("div",{class:"arow"},
+      el("div",null,el("b",{text:a.n}),sm),
+      el("button",{text:"Změnit",onclick:()=>{ fixing=a; $("aq").value=""; $("asug").innerHTML=""; amsg("Hledáš správného interpreta pro „"+a.n+"“. Napiš jméno nebo vlož odkaz z Apple Music a klikni na výsledek."); $("aq").scrollIntoView({behavior:"smooth",block:"center"}); $("aq").focus(); }}),
+      el("button",{text:"✕","aria-label":"Odebrat "+a.n,onclick:()=>removeArtist(a)})));
+  });
+  $("aOut").value=exportList();
+}
+async function addArtist(item){
+  $("asug").innerHTML=""; $("aq").value="";
+  if(fixing){
+    const a=fixing;
+    if(!item.id){ amsg("Tenhle výsledek nemá Apple Music ID, vyber jiný."); return; }
+    fixing=null; a.id=item.id; a.unsure=null; IDS[norm(a.n)]={id:item.id}; LS.set("rapspot:ids",IDS);
+    if(custom.includes(a)) saveCustom();
+    delete artistCache[a.n]; ready.delete(a.n); for(const [id,t] of allSongs) if(t.akey===a.n) allSongs.delete(id);
+    amsg("Ověřuju písně…");
+    try{ const l=await artistSongs(a); amsg("Nastaveno: „"+a.n+"“ → „"+item.n+"“, ID "+item.id+", "+l.length+" písní s ukázkou."); }catch(e){ amsg("Písně se nepodařilo načíst, zkus to za chvíli."); }
+    fillArtists(); updateCount(); renderArtists(); return;
+  }
+  if(ARTISTS.some(a=>(item.id&&a.id===item.id)||norm(a.n)===norm(item.n))){ amsg("„"+item.n+"“ už v seznamu je."); return; }
+  const a={n:item.n}; if(item.id) a.id=item.id;
+  amsg("Hledám písně interpreta „"+a.n+"“…");
+  try{
+    const l=await artistSongs(a);
+    if(!l.length){ delete artistCache[a.n]; amsg("U interpreta „"+a.n+"“ nejsou písně s ukázkou, nepřidávám ho."); return; }
+    ARTISTS.push(a); custom.push(a); saveCustom(); fillArtists(); updateCount(); renderArtists();
+    amsg("Přidáno: "+a.n+" ("+l.length+" písní s ukázkou).");
+  }catch(e){ delete artistCache[a.n]; amsg("Písně se nepodařilo načíst, zkus to za chvíli."); }
+}
+function initAdmin(){
+  $("admin").classList.remove("hidden");
+  $("aLb").textContent = lbOn ? "Žebříček je zapnutý: "+FIREBASE_URL : "Žebříček je vypnutý. Vlož adresu Firebase databáze do konstanty FIREBASE_URL na začátku skriptu.";
+  $("aCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText($("aOut").value); $("aCopy").textContent="Zkopírováno"; }catch(e){ $("aOut").select(); } };
+  $("aVerify").onclick=async()=>{
+    $("aVerify").disabled=true;
+    for(const a of [...ARTISTS]){
+      const wasReady=ready.has(a.n);
+      try{ await artistSongs(a); }catch(e){}
+      renderArtists();
+      if(!wasReady) await sleep(3500);
+    }
+    $("aVerify").disabled=false; amsg("Ověření dokončeno. Zkontroluj řádky označené červeně.");
+  };
+  let aN=0, aT=null;
+  $("aq").addEventListener("input",()=>{
+    clearTimeout(aT);
+    const q=$("aq").value.trim(), ul=$("asug");
+    if(q.length<2){ ul.innerHTML=""; return; }
+    const n=++aN;
+    aT=setTimeout(async()=>{
+      try{
+        const m=q.match(/artist\/[^/?#]*\/(\d+)/)||q.match(/^(\d{6,})$/);
+        let list=[];
+        if(m){
+          const d=await jsonp("https://itunes.apple.com/lookup?country="+COUNTRY+"&id="+m[1],6000);
+          list=(d.results||[]).filter(r=>r.wrapperType==="artist").map(r=>({n:r.artistName,id:r.artistId,g:r.primaryGenreName}));
+        } else {
+          const d=await jsonp("https://itunes.apple.com/search?media=music&entity=musicArtist&attribute=artistTerm&limit=8&country="+COUNTRY+"&term="+encodeURIComponent(q),6000);
+          list=(d.results||[]).map(r=>({n:r.artistName,id:r.artistId,g:r.primaryGenreName}));
+        }
+        if(n!==aN) return;
+        ul.innerHTML="";
+        if(!list.length){ amsg("Nic jsem nenašel. Zkus jiné psaní jména nebo vlož odkaz z Apple Music."); return; }
+        list.forEach(it=>ul.append(el("li",{onclick:()=>addArtist(it)},el("div",{text:it.n},el("span",{text:(it.g||"")+(it.id?", ID "+it.id:"")})))));
+      }catch(e){ if(n===aN) amsg("Hledání se nepodařilo, zkus to za chvíli."); }
+    },300);
+  });
+  renderArtists();
+}
+
+/* ===================== UDÁLOSTI ===================== */
+$("mDaily").onclick=()=>startGame("daily");
+$("mPractice").onclick=()=>startGame("practice");
+$("play").onclick=()=>{ unlockAudio(); play(); };
+$("skip").onclick=()=>{ if(R.done) return; wrong("Přeskočeno",true); };
+$("giveup").onclick=giveUp;
+$("reroll").onclick=reroll;
+$("next").onclick=()=>{ stopAll(); if(R.idx+1<R.queue.length){ R.idx++; round(); } else endGame(); };
+const home=()=>{ stopAll(); renderHome(); homeBoard(); show("home"); };
+$("again").onclick=home; $("logo").onclick=home;
+$("selArtist").onchange=e=>{S.artist=e.target.value;save();updateCount()};
+$("help").onchange=e=>{S.help=e.target.checked;save()};
+$("inp").addEventListener("input",suggest);
+$("inp").addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); setHl(hlIdx+1); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); setHl(hlIdx-1); }
+  else if(e.key==="Enter"){ const li=$("sug").querySelector("li.hl"); if(li) li.click(); }
+  else if(e.key==="Escape"){ $("sug").innerHTML=""; }
+});
+document.addEventListener("click",e=>{ if(!e.target.closest(".sugwrap")) $("sug").innerHTML=""; });
+
+/* ===================== START ===================== */
+$("theme").textContent = theme==="auto"?"Vzhled: auto":theme==="light"?"Vzhled: světlý":"Vzhled: tmavý";
+chips("cDiff",Object.fromEntries(Object.entries(DIFFS).map(([k,v])=>[k,v.name])),"diff");
+chips("cEra",Object.fromEntries(Object.entries(ERAS).map(([k,v])=>[k,v[0]])),"era");
+fillArtists(); $("help").checked=S.help; updateCount(); renderHome(); demoLoop(); tickClock(); setInterval(tickClock,1000);
+homeBoard();
+if(ADMIN) initAdmin();
+// už uložené interprety načteme z paměti prohlížeče (rychlé hledání, bez dotazů na server)
+ARTISTS.forEach(a=>{ if(a.id && LS.get("rapspot:a4:"+a.n+":"+a.id,null)) artistSongs(a); });
+// na pozadí dotáhneme zbytek pomalu (Apple omezuje počet dotazů), nejdřív interprety pro denní výzvu
+(async function warmUp(){
+  const order=pick(artistsFor({artist:"all"}),99,mulberry(h32(today())));
+  await Promise.allSettled(order.slice(0,ROUNDS).map(artistSongs));
+  for(const a of order){
+    if(ready.has(a.n)) continue;
+    while(busy) await sleep(500);
+    try{ await artistSongs(a); }catch(e){}
+    if(ADMIN) renderArtists();
+    await sleep(5000);
+  }
+})();
+</script>
+</body>
+</html>
